@@ -536,6 +536,7 @@ export class Template
 			}, this.blockStack[0]?.data)
 			return this.parseFile(normalize(containerFileName))
 		}
+		fileName = normalize(fileName)
 		this.fileName = fileName.substring(fileName.lastIndexOf(sep) + 1)
 		this.filePath = fileName.substring(0, fileName.lastIndexOf(sep))
 		let  target   = await this.parseBuffer(await readFile(fileName, 'utf-8'))
@@ -945,7 +946,11 @@ export class Template
 							}
 							if (inUrl) {
 								this.sourceToTarget()
-								this.target = this.target.slice(0, urlStart) + this.publicUrl(this.target.slice(urlStart))
+								const url = this.target.slice(urlStart)
+								if (inScriptSrc && url.endsWith('.js')) {
+									frontScripts.push(this.applicationPath(url))
+								}
+								this.target = this.target.slice(0, urlStart) + this.publicUrl(url)
 							}
 							if (this.onAttribute) this.onAttribute(attributeName, attributeValue)
 							if (char !== '>') this.index ++

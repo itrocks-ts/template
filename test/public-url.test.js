@@ -44,7 +44,7 @@ it('shares the callback with includes and keeps discovered scripts independent o
 			+ `<script src="${script}" type="module"></script>`
 			+ '</head><body><!--BEGIN--><a href="/movie">Movies</a><!--END--></body></html>')
 		await writeFile(join(directory, 'parent.html'), '<html><head></head><body>{./child.html}</body></html>')
-		const html = await mounted({}).parseFile(join(directory, 'parent.html'))
+		const html = await mounted({}).parseFile(join(directory, 'parent.html').replaceAll('\\', '/'))
 		assert.match(html, /href="\/site\/movie"/)
 		assert.match(html, /src="\/site\/@itrocks\/example\/entry.js"/)
 		assert.ok(frontScripts.includes(script))
@@ -75,4 +75,16 @@ it('recognises already mounted scripts without registering their public prefix a
 	assert.match(html, /src="\/site\/@itrocks\/generated\/body.js"><\/script>/)
 	assert.ok(frontScripts.includes(script))
 	assert.ok(!frontScripts.includes('/site' + script))
+})
+
+it('registers scripts supplied by expressions and configuration loops without a public prefix', async () => {
+	const scripts = ['/@itrocks/configured/mode.js', '/site/@itrocks/configured/extra.js']
+	const html = await mounted({ scripts }).parseBuffer(
+		'<html><head><!--scripts--><script src="app://(.)" type="module"></script><!--end--></head></html>'
+	)
+	assert.match(html, /src="\/site\/@itrocks\/configured\/mode.js"/)
+	assert.match(html, /src="\/site\/@itrocks\/configured\/extra.js"/)
+	assert.ok(frontScripts.includes('/@itrocks/configured/mode.js'))
+	assert.ok(frontScripts.includes('/@itrocks/configured/extra.js'))
+	assert.ok(!frontScripts.includes('/site/@itrocks/configured/mode.js'))
 })
