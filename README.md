@@ -243,7 +243,7 @@ Result:
 Prefix the expression with `?` to remove the [attribute](https://developer.mozilla.org/docs/Web/HTML/Attributes)
 if the value is [falsy](https://developer.mozilla.org/docs/Glossary/Falsy):
 ```html
-<span style="color:{?color};">{name}</span>
+<span data-style="color:{?color};">{name}</span>
 ```
 With data `{ color: 'red', name: 'Bad cop' }`:
 ```html
@@ -253,6 +253,19 @@ With data `{ name: 'Good cop' }` (no color):
 ```html
 <span>Good cop</span>
 ```
+
+### Dynamic styles
+
+Use `data-style` for CSS declarations containing template expressions. The HTML checker can then validate
+the template source before the CSS values are known. The parser renders `data-style` as `style` for both
+literal and dynamic declarations. With expression processing disabled, the attribute keeps its name.
+
+```html
+<li data-style="{?style}">{name}</li>
+```
+
+With `{ style: '--column:2;', name: 'Planning' }` this renders as `<li style="--column:2;">Planning</li>`.
+When `style` is empty, the conditional expression removes the attribute.
 
 ### Conditional Attributes Block
 

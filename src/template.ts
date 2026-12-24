@@ -867,6 +867,10 @@ export class Template
 
 				// attribute value
 				if (this.source[this.index] === '=') {
+					if ((attributeName === 'data-style') && this.doExpression) {
+						this.target += this.source.substring(this.start, attributePosition)
+						this.start   = attributePosition + 'data-'.length
+					}
 					this.index ++
 					while (' \n\r\t\f'.includes(this.source[this.index])) this.index ++
 					const attributeChar = attributeName[0]
