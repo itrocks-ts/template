@@ -456,7 +456,8 @@ export class Template
 				if (parsed instanceof IncludedHtml) {
 					parsed = parsed.html
 				}
-				else if ((typeof html === 'string') && /<[a-z]/i.test(html) && (this.publicUrl('/') !== '/')) {
+				// Keep block values intact. Rewrite URLs only when the expression renders HTML.
+				else if (!finalClose && (typeof html === 'string') && /<[a-z]/i.test(html) && (this.publicUrl('/') !== '/')) {
 					const template = new Template({})
 					template.applicationPath = this.applicationPath
 					template.doExpression    = false

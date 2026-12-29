@@ -58,6 +58,15 @@ it('shares the callback with includes and keeps discovered scripts independent o
 	}
 })
 
+it('keeps an HTML response as one block value and prefixes its links when displayed', async () => {
+	const content = new HtmlResponse('<a href="/movie">Movies</a>', '<link href="/movie.css" rel="stylesheet">')
+	const html    = await mounted({ content }).parseBuffer(
+		'<html><head></head><body><!--content--><div>{.}</div><!--end--></body></html>'
+	)
+	assert.match(html, /<body><div><a href="\/site\/movie">Movies<\/a><\/div><\/body>/)
+	assert.equal(html.match(/href="\/site\/movie\.css"/g)?.length, 1)
+})
+
 it('prefixes URLs in generated controls without evaluating or translating their contents again', async () => {
 	const template = mounted({
 		control: '<input data-fetch="/person/json" value="{untouched}">',
