@@ -286,6 +286,16 @@ Example:
 - `enctype="multipart/form-data"` and `method="post"` will appear only if the `hasFileProperty` function or property
   of the current context returns `true`.
 
+When an element has several conditional blocks, give the markers distinct suffixes to keep attribute names unique.
+The next `data-end` or `data-end-*` closes the block, regardless of the suffix on `data-if` or `data-if-*`.
+
+```html
+<form method="post"
+	data-if-allow-new="{allowNew}" data-allow-new data-end-allow-new
+	data-if-files="{hasFileProperty}" enctype="multipart/form-data" data-end-files>
+</form>
+```
+
 ### Conditional Blocks
 
 End your block expression with `?` to render the block only

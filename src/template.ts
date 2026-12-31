@@ -864,7 +864,9 @@ export class Template
 				while ((this.index < this.length) && !' =>\n\r\t\f'.includes(this.source[this.index])) this.index ++
 				const attributeName = this.source.substring(attributePosition, this.index)
 				while (' \n\r\t\f'.includes(this.source[this.index])) this.index ++
-				let attributeBlock = (attributeName[0] === 'd') && (attributeName === 'data-if') ? '' : undefined
+				let attributeBlock = (
+					(attributeName[0] === 'd') && ((attributeName === 'data-if') || attributeName.startsWith('data-if-'))
+				) ? '' : undefined
 
 				// attribute value
 				if (this.source[this.index] === '=') {
@@ -971,7 +973,9 @@ export class Template
 				}
 				else {
 					if (this.onAttribute) this.onAttribute(attributeName, '')
-					if ((attributeName[0] === 'd') && (attributeName === 'data-end')) {
+					if (
+						(attributeName[0] === 'd') && ((attributeName === 'data-end') || attributeName.startsWith('data-end-'))
+					) {
 						this.index = attributePosition
 						this.sourceToTarget()
 						this.index += attributeName.length
@@ -988,6 +992,11 @@ export class Template
 						if (this.index < 8) {
 							throw 'Missing data-end matching data-if at position ' + attributePosition
 							+ ' into template file ' + this.filePath + sep + this.fileName
+						}
+						if (this.source[this.index] === '-') {
+							while ((this.index < this.length) && !' =>\n\r\t\f'.includes(this.source[this.index])) {
+								this.index ++
+							}
 						}
 					}
 					this.start  = this.index
